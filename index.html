@@ -396,7 +396,7 @@
 
         <div class="action-row">
           <button class="gold-btn" onclick="goStep(-1)">← Prev</button>
-          <button class="gold-btn" id="copyBtn" onclick="copyLink()">Copy Link</button>
+          <button class="gold-btn" id="shareBtn" onclick="shareDossier()">Share</button>
           <button class="gold-btn" onclick="goStep(1)">Next →</button>
         </div>
       `;
@@ -418,11 +418,33 @@
       window.location.search = `?s=${STUDENTS[nextIdx].id}`;
     }
 
-    function copyLink() {
-      navigator.clipboard.writeText(window.location.href);
-      const btn = document.getElementById("copyBtn");
-      btn.textContent = "✓ Copied!";
-      setTimeout(() => { btn.textContent = "Copy Link"; }, 1800);
+  async function shareDossier() {
+      const btn = document.getElementById("shareBtn");
+      const shareData = {
+        title: currentStudent ? `${currentStudent.name} | MAC ADHOLOKAM` : "MAC ADHOLOKAM",
+        text: currentStudent
+          ? `Check out ${currentStudent.name}'s dossier on MAC ADHOLOKAM!`
+          : "Check out this student dossier on MAC ADHOLOKAM!",
+        url: window.location.href
+      };
+
+      if (navigator.share) {
+        try {
+          await navigator.share(shareData);
+          return;
+        } catch (err) {
+          if (err.name === "AbortError") return;
+        }
+      }
+
+      try {
+        await navigator.clipboard.writeText(window.location.href);
+        btn.textContent = "✓ Link Copied!";
+        setTimeout(() => { btn.textContent = "Share"; }, 1800);
+      } catch {
+        btn.textContent = "Share unavailable";
+        setTimeout(() => { btn.textContent = "Share"; }, 1800);
+      }
     }
 
     window.onload = renderStudent;
